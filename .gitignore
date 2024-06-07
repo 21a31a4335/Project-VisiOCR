@@ -1,0 +1,10 @@
+# Ignore all files in a directory
+directory_name/*
+
+# Ignore all files with a specific extension
+*.js
+.html
+.jpg
+
+# Ignore files or directories recursively
+directory_name/**/*.extension
