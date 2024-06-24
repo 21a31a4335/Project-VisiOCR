@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Visitor Pass Application</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        form {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+        input[type="text"],
+        input[type="number"],
+        select,
+        textarea,
+        input[type="file"] {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        button[type="submit"] {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button[type="submit"]:hover {
+            background-color: #45a049;
+        }
+        .errorlist {
+            color: #d9534f;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Visitor Pass Application</h1>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div>
+            <label for="id_name">Name:</label>
+            {{ form.name }}
+            {{ form.name.errors }}
+        </div>
+        <div>
+            <label for="id_gender">Gender:</label>
+            {{ form.gender }}
+            {{ form.gender.errors }}
+        </div>
+        <div>
+            <label for="id_mobile_number">Mobile Number:</label>
+            {{ form.mobile_number }}
+            {{ form.mobile_number.errors }}
+        </div>
+        <div>
+            <label for="id_date_of_visiting">Date of Visiting:</label>
+            {{ form.date_of_visiting }}
+            {{ form.date_of_visiting.errors }}
+        </div>
+        <div>
+            <label for="id_duration_of_visiting">Duration of Visiting (hours):</label>
+            {{ form.duration_of_visiting }}
+            {{ form.duration_of_visiting.errors }}
+        </div>
+        <div>
+            <label for="id_aadhaar_image">Aadhaar Image:</label>
+            {{ form.aadhaar_image }}
+            {{ form.aadhaar_image.errors }}
+        </div>
+        <button type="submit">Generate Visitor Pass</button>
+    </form>
+</body>
+</html>
