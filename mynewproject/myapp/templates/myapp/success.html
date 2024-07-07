@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visitor Pass</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .pass-container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            width: 350px;
+            text-align: center;
+        }
+        .pass-header {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        .pass-details {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+        .pass-details p {
+            margin: 5px 0;
+        }
+        .qr-code {
+            margin-top: 20px;
+        }
+        .qr-code img {
+            width: 150px;
+            height: 150px;
+        }
+        .download-button {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .download-button a {
+            text-decoration: none;
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        .download-button a:hover {
+            background-color: #0056b3;
+        }
+
+        /* Form styling */
+        form {
+            background: linear-gradient(135deg, #ffccff, #ccf2ff); /* Gradient from pink to blue */
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        form label {
+            font-weight: bold;
+            color: #555;
+        }
+        form input[type="text"], 
+        form input[type="email"], 
+        form select {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+        form button {
+            width: 100%;
+            padding: 10px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            border-radius: 5px;
+        }
+        form button:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <div class="pass-container">
+        <div class="pass-header">Visitor Pass</div>
+        <div class="pass-details">
+            <p><strong>Visitor Pass ID:</strong> {{ short_visitor_pass_id }}</p>
+            <p><strong>Name:</strong> {{ extracted_text.name }}</p>
+            <p><strong>Email:</strong> {{ extracted_text.email }}</p>
+            <p><strong>Phone Number:</strong> {{ extracted_text.phone_number }}</p>
+            <p><strong>Date of Birth:</strong> {{ extracted_text.date_of_birth }}</p>
+            <p><strong>Age:</strong> {{ extracted_text.age }}</p>
+            <p><strong>Visit Date and Time:</strong> {{ extracted_text.visit_datetime }}</p>
+            <p><strong>Visit Duration:</strong> {{ extracted_text.duration }} hours</p>
+            <p><strong>Expiration Time:</strong> {{ extracted_text.expiration_time }}</p>
+        </div>
+        <div class="qr-code">
+            <img src="{{ qr_code_url }}" alt="QR Code">
+        </div>
+        <div class="download-button">
+            <a href="{% url 'download_pass' extracted_text.visitor_pass_id %}">Download Visitor Pass</a>
+        </div>
+    </div>
+</body>
+</html>

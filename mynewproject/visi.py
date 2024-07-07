@@ -1,23 +1,18 @@
 import cv2
 import pytesseract
-from tkinter import Tk
-from tkinter.filedialog import askopenfilename
 import numpy as np
 import re
 import json
+from django.conf import settings
 import os
+import qrcode
+from django.utils import timezone
 from datetime import datetime, timedelta
-# Set up Django environment
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'mynewproject.settings')
-import django
-django.setup()
+from PIL import Image
+from pyzbar.pyzbar import decode
 from myapp.models import Extractedtext
-# Configure the Tesseract executable path
+# Set up Tesseract executable path (adjust as per your installation)
 pytesseract.pytesseract.tesseract_cmd = r"C:\\Program Files\\Tesseract-OCR\\tesseract.exe"
-
-# Configure the Tesseract executable path
-pytesseract.pytesseract.tesseract_cmd = r"C:\\Program Files\\Tesseract-OCR\\tesseract.exe"
-
 class OCRBase:
     def preprocess_image(self, image_path):
         # Preprocessing the image for better OCR results
@@ -28,13 +23,11 @@ class OCRBase:
         kernel = np.ones((2, 2), np.uint8)
         cleaned = cv2.morphologyEx(binary, cv2.MORPH_CLOSE, kernel)
         return cleaned
-
     def extract_text(self, image_path):
         # Extracting text from the preprocessed image
         cleaned_image = self.preprocess_image(image_path)
         text = pytesseract.image_to_string(cleaned_image, lang='eng')
         return text
-
 class PANCardOCR(OCRBase):
     def extract_details(self, text):
         details = {}
@@ -44,55 +37,62 @@ class PANCardOCR(OCRBase):
             details['PAN Number'] = pan_number.group()
         else:
             details['PAN Number'] = "PAN number not found"
-
         # Use regex to find the date of birth (in the format DD/MM/YYYY or similar)
         dob = re.search(r'\b\d{2}/\d{2}/\d{4}\b', text)
         if dob:
             details['Date of Birth'] = dob.group()
-
         # Heuristic to find the name (look for "Name" label followed by text)
         name_match = re.search(r'Name\s*[:\-\s]*(.*)', text)
         if name_match:
             details['Name'] = name_match.group(1).strip()
         else:
             details['Name'] = "Name not found"
-
         return details
-
-def main():
-    root = Tk()
-    root.withdraw()  # Hide the root window
-    # Ask user to upload PAN image
-    pan_image_path = askopenfilename(title="Select PAN Card Image", filetypes=[("Image files", "*.png;*.jpg;*.jpeg;*.bmp;*.tiff")])
-    if not pan_image_path:
-        print("No PAN image selected")
-        return
-
-    # Process PAN image
-    pan_ocr = PANCardOCR()
-    pan_text = pan_ocr.extract_text(pan_image_path)
-    pan_details = pan_ocr.extract_details(pan_text)
-
-    # Print PAN Card Details
-    for key, value in pan_details.items():
-        print(f"{key}: {value}")
-
-    # Save PAN details to a JSON file
-    with open("pan_details.json", "w") as json_file:
-        json.dump(pan_details, json_file, indent=4)
-     # Save PAN details to the database
+def generate_qr_code(data):
+    qr = qrcode.QRCode(
+        version=1,
+        error_correction=qrcode.constants.ERROR_CORRECT_L,
+        box_size=3,
+        border=1,
+    )
+    qr.add_data(data)
+    qr.make(fit=True)
+    qr_img = qr.make_image(fill_color="black", back_color="white")
+    qr_code_filename = 'visitor_qr_code.png'
+    # Ensure the path is correctly set relative to MEDIA_ROOT
+    qr_code_filepath = os.path.join(settings.MEDIA_ROOT, qr_code_filename)
+    qr_img.save(qr_code_filepath)
+    return qr_code_filepath
+def decode_qr_code(filepath):
+    img = Image.open(filepath)
+    decoded_objects = decode(img)
+    if decoded_objects:
+        return decoded_objects[0].data.decode("utf-8")
+    return "No QR code data found"
+def save_pan_details(pan_details, visit_datetime, email, age, phone_number, visit_duration):
+    # Convert visit_datetime to an aware datetime if it's not already
+    if timezone.is_naive(visit_datetime):
+        visit_datetime = timezone.make_aware(visit_datetime)
+    # Extract date of birth from PAN details
     if 'Date of Birth' in pan_details:
-        date_of_birth = pan_details['Date of Birth']
-        # Convert date_of_birth to the format YYYY-MM-DD
-        date_of_birth = f"{date_of_birth[6:10]}-{date_of_birth[3:5]}-{date_of_birth[0:2]}"
+        dob_str = pan_details['Date of Birth']
+        date_of_birth = datetime.strptime(dob_str, '%d/%m/%Y').date()
     else:
         date_of_birth = None
-
-    Extractedtext.objects.create(
-        name=pan_details.get('Name', ''),
-        date_of_birth=date_of_birth
+    # Extract name from PAN details
+    name = pan_details.get('Name', '')
+    # Calculate expiration time based on visit duration
+    expiration_time = visit_datetime + timedelta(hours=visit_duration)
+    # Create visitor object
+    visitor = Extractedtext.objects.create(
+        name=name,
+        date_of_birth=date_of_birth,
+        visit_datetime=visit_datetime,
+        expiration_time=expiration_time,
+        qr_code_active=True,
+        email=email,
+        age=age,
+        phone_number=phone_number,
+        duration=visit_duration
     )
-    print("PAN details saved to the database")
-
-if __name__ == "__main__":
-    main()
+    return visitor, pan_details

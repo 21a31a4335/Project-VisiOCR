@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload PAN Card Details</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: linear-gradient(135deg, #ffccff, #ccf2ff); /* Gradient from pink to blue */
+        }
+        .container {
+            border: 1px solid #ccc;
+            padding: 20px;
+            width: 50%;
+            margin: auto;
+            background: linear-gradient(135deg, #ffe6ff, #e6f7ff); /* Lighter gradient for the form container */
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .form-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .form-group label {
+            flex: 0 0 30%;
+            font-weight: bold;
+            margin-right: 10px;
+            color: #555;
+        }
+        .form-group input,
+        .form-group select {
+            flex: 1;
+            padding: 8px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .error {
+            color: red;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+        .submit-container {
+            text-align: right; /* Align submit button to the right */
+            margin-top: 20px;
+        }
+        button {
+            width: 100px; /* Adjusted width */
+            padding: 8px; /* Adjusted padding */
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9em;
+            border-radius: 5px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Upload PAN Card Details</h1>
+        <form method="post" enctype="multipart/form-data" action="{% url 'upload_pan_card' %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="id_pan_image">PAN Image:</label>
+                {{ image_form.pan_image }}
+                {% if image_form.pan_image.errors %}
+                    <div class="error">{{ image_form.pan_image.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label for="id_email">Email:</label>
+                {{ pan_form.email }}
+                {% if pan_form.email.errors %}
+                    <div class="error">{{ pan_form.email.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label for="id_age">Age:</label>
+                {{ pan_form.age }}
+                {% if pan_form.age.errors %}
+                    <div class="error">{{ pan_form.age.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label for="id_phone_number">Phone Number:</label>
+                {{ pan_form.phone_number }}
+                {% if pan_form.phone_number.errors %}
+                    <div class="error">{{ pan_form.phone_number.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label for="id_visit_date">Visit Date:</label>
+                {{ pan_form.visit_date }}
+                {% if pan_form.visit_date.errors %}
+                    <div class="error">{{ pan_form.visit_date.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label for="id_visit_time">Visit Time:</label>
+                {{ pan_form.visit_time }}
+                {% if pan_form.visit_time.errors %}
+                    <div class="error">{{ pan_form.visit_time.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label for="id_visit_duration">Visit Duration:</label>
+                {{ pan_form.visit_duration }}
+                {% if pan_form.visit_duration.errors %}
+                    <div class="error">{{ pan_form.visit_duration.errors }}</div>
+                {% endif %}
+            </div>
+            <div class="submit-container">
+                <button type="submit">Submit</button>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

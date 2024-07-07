@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visitor Pass</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        .container {
+            border: 1px solid #ccc;
+            padding: 20px;
+            width: 80%;
+            margin: auto;
+        }
+        h1 {
+            text-align: center;
+        }
+        .details {
+            margin-top: 20px;
+        }
+        .qr-code {
+            text-align: center;
+            margin-top: 20px;
+        }
+        img {
+            max-width: 200px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Visitor Pass</h1>
+        <div class="details">
+            <p><strong>Name:</strong> {{ extracted_text.name }}</p>
+            <p><strong>Visitor Pass ID:</strong> {{ short_visitor_pass_id }}</p>
+            <p><strong>Date of Birth:</strong> {{ extracted_text.date_of_birth }}</p>
+            <p><strong>Email:</strong> {{ extracted_text.email }}</p>
+            <p><strong>Phone Number:</strong> {{ extracted_text.phone_number }}</p>
+            <p><strong>Age:</strong> {{ extracted_text.age }}</p>
+            <p><strong>Visit Date and Time:</strong> {{ extracted_text.visit_datetime }}</p>
+            <p><strong>Expiration Time:</strong> {{ extracted_text.expiration_time }}</p>
+        </div>
+        <div class="qr-code">
+            <img src="{{ qr_code_url }}" alt="QR Code">
+        </div>
+    </div>
+</body>
+</html>
